@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#173f39;font:17px/1.65 system-ui,"Microsoft YaHei",sans-serif;background:#f3f6f0}main{max-width:610px;margin:auto;padding:0 18px 48px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:21px 2px}header b{display:flex;align-items:center;gap:9px;letter-spacing:1px}button{cursor:pointer;font:inherit;color:#126854;border:0;background:none;padding:9px;border-radius:13px}button:focus-visible{outline:3px solid #d78f38}button:hover{background:#e0eee5}small,.mini{font-size:14px;color:#57746b}section{background:white;border-radius:25px;padding:26px;box-shadow:0 8px 32px #1d58430a}h1,h2,h3,p{margin:0 0 15px}h1{font-size:clamp(27px,5vw,36px);letter-spacing:.5px;line-height:1.36}h2{font-size:23px;line-height:1.5}h3{font-size:18px;margin:0 0 6px}p{color:#46635d}.art{width:calc(100% + 52px);margin:-26px -26px 24px;display:block;border-radius:25px 25px 0 0}.tag{display:inline-block;color:#14715c;font-size:14px;font-weight:bold;margin-bottom:11px;letter-spacing:1.5px}.go{background:#116955;color:white;font-weight:600;flex:1;padding:14px;width:100%;font-size:18px}.go:hover{background:#0c5746}.go:disabled{background:#d3e2db;color:#537168;cursor:default}.choice{display:flex;text-align:left;align-items:center;width:100%;gap:12px;border:1px solid #dae4df;margin-top:10px;background:white;padding:13px 14px;color:#203f38;line-height:1.45}.choice i{width:22px;height:22px;border:1.6px solid #a2b9b0;border-radius:6px;display:grid;place-items:center;flex-shrink:0;font:16px system-ui;color:white}.radio i{border-radius:50%}.on{border-color:#14836b;background:#eaf7f1}.on i{background:#12735d;border-color:#12735d}.note{padding:14px 16px;background:#eef7f2;border-radius:13px;font-size:16px;color:#2d5c51;margin-bottom:18px}.track{background:#dbe7df;height:6px;border-radius:10px;overflow:hidden;margin-bottom:18px}.track div{height:100%;background:#25836c}nav{position:sticky;bottom:0;background:#f3f6f0;padding:14px 0 max(14px,env(safe-area-inset-bottom))}details{margin-top:14px}summary{cursor:pointer;color:#186957;padding:9px 0}footer{text-align:center;margin-top:18px}article{padding:17px 0;border-top:1px solid #e4ebe6}article p{margin:0}.ad{border:1px solid #b8d6c6;width:100%;margin:12px 0}dialog{width:min(92%,420px);border:0;border-radius:20px;padding:24px;color:inherit}dialog::backdrop{background:#173e385e}.big{font-size:20px}.big .mini,.big small,.big .note{font-size:18px}.big h2{font-size:26px}.center{text-align:center} @media(max-width:500px){section{padding:19px}.art{width:calc(100% + 38px);margin:-19px -19px 20px}main{padding:0 12px 30px}header{padding:12px 3px}}
 .stem{margin:0 0 21px;text-align:left;text-wrap:pretty;color:#215d50;font-size:20px;line-height:1.65;font-weight:500}.stem strong{font-size:1.18em;line-height:1.35;font-weight:800;color:#102f29;margin:0;letter-spacing:.01em}.big .stem{font-size:23px}.tag{letter-spacing:.6px}
-.diseases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.diseases .choice{margin:0;padding:11px 9px;gap:7px;min-height:52px}.diseases .choice:nth-child(7){grid-column:1/-1}.diseases .choice i{width:20px;height:20px}@media(max-width:370px){.diseases{grid-template-columns:1fr}}.big .diseases{grid-template-columns:1fr}
+.diseases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.diseases .choice{margin:0;padding:11px 9px;gap:7px;min-height:52px}.diseases .choice i{width:20px;height:20px}@media(max-width:299px){.diseases{grid-template-columns:1fr}}
 .welcome{line-height:1.78;font-size:1.03em}
 .welcome h1{font-size:clamp(1.45rem,6.8vw,2.1rem);line-height:1.4;letter-spacing:0;color:#102f29;margin-bottom:1.1rem;text-wrap:balance}
 .welcome p{color:#294e47;margin:0 0 1em;text-wrap:pretty}
@@ -315,6 +315,7 @@
 .bath-ask{display:flow-root;margin-bottom:21px}
 .bath-spot{float:right;width:clamp(78px,26vw,126px);max-width:34%;margin:-2px 0 10px 14px}
 .bath-ask .stem{margin-bottom:0}
+.bath-ask:has(+#choices.diseases) .bath-spot{width:clamp(68px,19vw,86px);margin-bottom:0}
 .care-extra:not([open]) .bath-spot{display:none}
 .care-extra .bath-spot{width:min(25%,92px);margin:6px 0 6px 13px}
 .care-extra .choice{clear:both}
@@ -385,7 +386,6 @@ header b,#fontBtn{white-space:nowrap}
 .bath-ask .bath-tip{margin-bottom:14px}
 .bath-ask:has(.bath-tip){margin-bottom:14px}
 .bath-ask .tip-question{text-wrap:pretty}
-.bath-ask .plain-hint{font-size:.96em;line-height:1.55;margin:5px 0 0;color:#47665d}
 .tip-note:empty{display:none}
 .tip-note{margin:13px 0 0;background:#edf7f1;padding:12px 14px;border-left:3px solid #227960;color:#1b5146;border-radius:3px 12px 12px 3px}
 .bath-sources p{font-size:.95em}
@@ -1443,7 +1443,7 @@ function bathHint(id){
     case 10:return '洗澡时翻身、换衣可能牵拉管路，造成<b>移位或脱落</b>。不同管路和造口的保护方法也有差别。'
     case 11:return '浴室地面湿滑，老人起身或转身时容易滑倒。患有骨质疏松的老人，即使轻轻一摔也可能<b>发生骨折</b>。'
     case 12:return '洗完澡，皮肤和头发上的水分蒸发会带走热量。老人调节体温的能力减弱，<b>洗后也容易受凉</b>。'
-    case 14:return has('base',7)?'有些认知症老人会忘记洗澡的经过，却还记得当时的害怕。勉强给老人洗，可能让老人<b>更抗拒洗澡</b>。':'老人不愿意洗澡，有时是怕摔倒，有时是觉得难为情。<b>了解老人的顾虑</b>，更容易找到合适的洗法。'
+    case 14:return '老人不愿意洗澡，有时是怕摔倒，有时是觉得难为情。<b>了解老人的顾虑</b>，更容易找到合适的洗法。'
     case 15:return '有人洗完澡觉得一身轻松，有人却觉得累。听听老人的感受，能帮您<b>安排合适的次数和节奏</b>。'
     case 16:return '帮老人翻身、弯腰擦背，时间久了容易腰酸背痛。老人洗得舒不舒服很重要，<b>您累不累，也一样重要。</b>'
     default:return ''
@@ -1635,7 +1635,7 @@ function closingBody(q,labelText){
 }
 function build(){
 let list=[],other=!has(3,1)&&get(3).length>0,q=(id,t,o,m=false,n='',ex=99)=>list.push({id,t,o,m,n,ex}),from=(id,t,i,l,m=false,n='',ex)=>q(id,clean(P[t]),opt(i,l),m,n,ex)
-q('base','医生给老人确诊过哪些疾病？',['脑梗（脑梗死）','糖尿病','高血压','冠心病','脑出血','帕金森病','认知症（如阿尔茨海默病）','骨折','骨质疏松症','慢阻肺','心力衰竭','慢性肾脏病','其他疾病','没有确诊过疾病','不太清楚'],true,'先了解一下老人的病史。有好几种病可以一起选，记不清的不用猜。',14)
+q('base','医生给老人确诊过哪些疾病？',['脑梗','糖尿病','帕金森','骨折','无','其他'],true,'',5)
 q(1,'平时怎么给老人洗澡？',['带老人去浴室洗','在卧室、客厅等地方，让老人躺着冲洗','用温毛巾给老人擦身','其他方式'],true,'对长期卧床的老人来说，洗澡除了清洁身体，也可能是生活中的一份期待。日本名古屋市的助浴调查显示，有些老人洗完澡后身心舒畅，还会期待下一次洗澡。')
 q(2,'洗澡时，老人的配合程度如何？',['能配合','不太能配合','完全不能配合','不知道'])
 from(3,106,107,6,true)
@@ -1690,7 +1690,6 @@ if(Q.groups){
 }
 const withTip=useTips&&at!=='base'&&(Q.n||at===5)
 let stem=withTip?tipBlock(Q.id,Q.n,Q.t):'<h2 class="stem">'+(Q.n||'')+'<strong>'+Q.t+'</strong></h2>'
-if(useTips&&at==='base')stem='<h2 class="stem"><strong>'+Q.t+'</strong></h2><p class="plain-hint">选您知道的就好，记不清的可以跳过。</p>'
 const quickHint=useTips&&[6,8,10,15].includes(at)?'<div id="tip-note" class="tip-note" role="status" aria-live="polite"></div>':''
 app.innerHTML='<div class="row mini"><b>'+ (at==='base'?'基本情况':idx<ls.findIndex(x=>x.id===13)?'家里怎么洗':idx<=ls.findIndex(x=>x.id===6)?'洗前准备':[7,8].includes(at)?'清洁细节':idx<ls.findIndex(x=>x.id===15)?'安全与舒适':'家人的感受')+'</b>'+btn('重新开始','resetAsk()','mini')+'</div><div class=track><div style="width:'+(at==='base'?2:100*mainCount/ls.filter(x=>typeof x.id==='number').length)+'%"></div></div><section><div class="bath-ask">'+(withTip?'':bathPicture(Q.id))+'<div class=tag>'+label+'　·　'+(Q.m?'可多选':'单选')+(previewBatch&&[8,10,11,12,14,15].includes(at)?'　·　试阅':'')+'</div>'+stem+'</div><div id=choices class="'+(at==='base'?'diseases':'')+'">'+Q.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+')','choice'+(Q.m?'':' radio'))).join('')+'</div>'+careExtras(Q)+quickHint+'<div class=center>'+btn(Q.extras?'跳过本页':'跳过这题','next(true)','mini')+'</div></section><nav>'+btn('‹ 上一步','back()')+'<button class=go id=go onclick="next()">'+(useTips&&at===5?'查看洗浴小结':idx===ls.length-1?'查看我的小结':'下一题　→')+'</button></nav>';sync()}
 function sync(){
@@ -1716,11 +1715,12 @@ function sync(){
 }
 function pick(i,item=Q){
   const id=item.id,a=get(id)
+  const exclusive=n=>id==='base'?n===item.ex:n>=item.ex
   if(a.includes(i)) A[id]=a.filter(x=>x!==i)
-  else if(!item.m||i>=item.ex) A[id]=[i]
+  else if(!item.m||exclusive(i)) A[id]=[i]
   else {
     const frequency=id===15&&(i===1||i===2)
-    A[id]=a.filter(x=>x<item.ex&&(!frequency||x>2)).concat(i)
+    A[id]=a.filter(x=>!exclusive(x)&&(!frequency||x>2)).concat(i)
   }
   sync()
 }
@@ -1755,7 +1755,7 @@ function sample(i){
   previewBatch=false
   A=[
     {base:[1],1:[3],2:[3],3:[1,2],4:[3],5:[5],6:[1],7:[2],8:[1,2],9:[1],12:[2,3],13:[1,2],15:[3],16:[3]},
-    {base:[3],1:[1],2:[1],3:[1],4:[2],5:[3],6:[1],7:[1,2,3,4],8:[1,2,3],9:[1],11:[1,2,3],12:[1,2,3,4],13:[1,2,4],15:[2],16:[2]},
+    {base:[6],1:[1],2:[1],3:[1],4:[2],5:[3],6:[1],7:[1,2,3,4],8:[1,2,3],9:[1],11:[1,2,3],12:[1,2,3,4],13:[1,2,4],15:[2],16:[2]},
     {1:[2],2:[2],3:[4],4:[4],5:[3],6:[3],7:[5],8:[1],9:[2],12:[2],13:[1],15:[5],price:[2],watch:[3],skill:[3],kind:[1]},
     {base:[1],1:[1],2:[1],3:[1],4:[2],5:[6],6:[1],7:[1,3,4],8:[1,2,3,4],9:[1],11:[1,2,3],12:[1,2,3,4],13:[1,2,3,4],15:[2],16:[2]},
     {base:[1],1:[3],2:[3],3:[1,2],4:[5],5:[2,5],6:[1],7:[1,2,3],8:[1,2,3],9:[2],12:[2,3],13:[1,2,4],15:[1],16:[3]},
