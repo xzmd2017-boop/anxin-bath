@@ -337,6 +337,7 @@
 header{flex-wrap:wrap;gap:8px}
 header b,#fontBtn{white-space:nowrap}
 #layoutSwitch{margin-left:auto;display:flex;align-items:center;padding:3px;background:#e5eee8;border-radius:11px}
+#layoutSwitch[hidden]{display:none}
 #layoutSwitch button{font-size:14px;line-height:1.4;min-height:33px;padding:6px 11px;border-radius:8px;color:#44675e;white-space:nowrap}
 #layoutSwitch [aria-pressed=true]{color:#0c6754;background:white;box-shadow:0 1px 4px #133f3321;font-weight:700}
 #fontBtn{padding:8px 4px}
@@ -380,7 +381,7 @@ header b,#fontBtn{white-space:nowrap}
  #layoutSwitch button,.big #layoutSwitch button{padding:6px 5px}
 }
 </style>
-<main><header><b><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#146e58"/><path d="M16 25C-6 10 11 3 16 12C22 3 38 10 16 25" fill="#fff4d9"/></svg>安心洗浴</b><div id="layoutSwitch" role="group" aria-label="题目排版"><button type="button" id="tipsLayout" onclick="setLayout(true)">小贴士版</button><button type="button" id="classicLayout" onclick="setLayout(false)">原版</button></div><button class=mini id=fontBtn onclick="this.innerText=document.body.classList.toggle('big')?'标准字号':'大字版 ＋'">大字版 ＋</button></header><noscript>请使用支持 JavaScript 的浏览器打开这份问卷。</noscript><div id=app></div><footer class=mini>家庭照护小测 · 体验版　仅供日常照护参考</footer></main>
+<main><header><b><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#146e58"/><path d="M16 25C-6 10 11 3 16 12C22 3 38 10 16 25" fill="#fff4d9"/></svg>安心洗浴</b><div id="layoutSwitch" hidden role="group" aria-label="题目排版"><button type="button" id="tipsLayout" onclick="setLayout(true)">小贴士版</button><button type="button" id="classicLayout" onclick="setLayout(false)">原版</button></div><button class=mini id=fontBtn onclick="this.innerText=document.body.classList.toggle('big')?'标准字号':'大字版 ＋'">大字版 ＋</button></header><noscript>请使用支持 JavaScript 的浏览器打开这份问卷。</noscript><div id=app></div><footer class=mini>家庭照护小测 · 体验版　仅供日常照护参考</footer></main>
 <dialog id=pop></dialog>
 <script>
 // The illustration follows the question's stable key, including conditional steps.
@@ -1339,14 +1340,20 @@ let previewBatch=false
 let A={},at='start',before='',historyQ=[],Q
 const app=document.querySelector('#app'),pop=document.querySelector('#pop'),get=k=>A[k]||[],has=(k,...xs)=>xs.some(x=>get(k).includes(x)),opt=(i,n)=>Array.from({length:n},(_,j)=>P[i+j].slice(2).split('〔')[0]),clean=s=>s.split('　').pop().replace('（多选）',''),say=t=>'<p>'+t+'</p>',note=t=>t?'<div class=note>'+t+'</div>':'',btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>'
 function modal(t){pop.innerHTML=t+btn('关闭','pop.close()','go');pop.showModal()}
-let useTips=typeof location==='undefined'||new URLSearchParams(location.search).get('layout')!=='classic'
+// Share ?page=tips or ?page=classic for a fixed questionnaire. Keep the comparison view on existing links.
+const bathParams=new URLSearchParams(typeof location==='undefined'?'':location.search)
+const bathPage=bathParams.get('page')
+const fixedLayout=bathPage==='tips'||bathPage==='classic'
+let useTips=(fixedLayout?bathPage:bathParams.get('layout'))!=='classic'
+document.querySelector('#layoutSwitch').hidden=fixedLayout
+if(fixedLayout)document.title='安心洗浴 · 家庭照护小测（'+(useTips?'小贴士版':'原版')+'）'
 function markLayout(){
   document.querySelector('#tipsLayout').setAttribute('aria-pressed',String(useTips))
   document.querySelector('#classicLayout').setAttribute('aria-pressed',String(!useTips))
 }
 markLayout()
 function setLayout(tips){
-  if(useTips===tips)return
+  if(fixedLayout||useTips===tips)return
   useTips=tips
   markLayout()
   try{
