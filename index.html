@@ -332,8 +332,55 @@
 .bath-key{display:inline-flex;align-items:center;gap:7px}
 .bath-key img{width:32px;flex-shrink:0}
 @media(max-width:370px){.bath-spot{max-width:29%;margin-left:10px}.bath-group-title{gap:10px}}
+
+/* Both layouts use the same questions, artwork and answers. */
+header{flex-wrap:wrap;gap:8px}
+header b,#fontBtn{white-space:nowrap}
+#layoutSwitch{margin-left:auto;display:flex;align-items:center;padding:3px;background:#e5eee8;border-radius:11px}
+#layoutSwitch button{font-size:14px;line-height:1.4;min-height:33px;padding:6px 11px;border-radius:8px;color:#44675e;white-space:nowrap}
+#layoutSwitch [aria-pressed=true]{color:#0c6754;background:white;box-shadow:0 1px 4px #133f3321;font-weight:700}
+#fontBtn{padding:8px 4px}
+.big #layoutSwitch button{font-size:16px}
+.bath-tip{display:flow-root;isolation:isolate;padding:14px 16px;margin:1px 0 17px;background:linear-gradient(115deg,#eef8f3,#f6faf2);border:1px solid #d3e8dc;border-radius:16px;color:#285348;font-size:18px;line-height:1.62;text-wrap:pretty}
+.big .bath-tip{font-size:21px}
+.bath-tip .tip-label{display:flex;align-items:center;gap:6px;width:fit-content;font-size:.88em;line-height:1.45;font-weight:700;color:#126c59;margin-bottom:5px}
+.tip-label svg{width:1.15em;height:1.15em;flex:none}
+.bath-tip .tip-art{float:right;width:clamp(76px,24vw,110px);max-width:32%;margin:0 -3px 4px 13px;mix-blend-mode:multiply}
+.care-extra:not([open]) .bath-tip{display:none}
+.care-extra .bath-tip{margin-top:4px}
+.bath-tip + .tip-question{font-size:1.34em;line-height:1.49;color:#102f29;font-weight:800;margin:0;letter-spacing:.01em;text-wrap:pretty}
+.bath-tip + .tip-question strong{font-size:inherit;line-height:inherit;font-weight:inherit}
+.care-extra .tip-question,.closing-block .tip-question{font-size:1.18em;margin-bottom:14px}
+.bath-closing .tip-question{margin-bottom:15px}
+.closing-block .bath-tip{margin-bottom:13px}
+@media(max-width:500px){
+ .bath-tip{margin-left:-4px;margin-right:-4px;padding:12px 13px}
+ .bath-tip .tip-art{margin-left:10px}
+}
+@media(max-width:400px){
+ header{gap:5px}
+ header b{gap:6px;letter-spacing:0}
+ #layoutSwitch button{padding:6px 8px}
+ .big #layoutSwitch button{font-size:15px}
+}
+@media(max-width:365px){
+ header{padding-left:0;padding-right:0}
+ header b{font-size:16px}
+ header b svg{width:25px;height:25px}
+ #layoutSwitch button,.big #layoutSwitch button{padding:6px;font-size:14px}
+ #fontBtn,.big #fontBtn{padding:8px 2px;font-size:14px}
+ .bath-tip{font-size:17px}
+ .big .bath-tip{font-size:20px}
+ .bath-tip .tip-art{max-width:29%;margin-left:8px}
+}
+@media(max-width:340px){
+ header{gap:4px}
+ header b{gap:4px;font-size:15px}
+ header b svg{width:23px;height:23px}
+ #layoutSwitch button,.big #layoutSwitch button{padding:6px 5px}
+}
 </style>
-<main><header><b><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#146e58"/><path d="M16 25C-6 10 11 3 16 12C22 3 38 10 16 25" fill="#fff4d9"/></svg>安心洗浴</b><button class=mini id=fontBtn onclick="this.innerText=document.body.classList.toggle('big')?'标准字号':'大字版 ＋'">大字版 ＋</button></header><noscript>请使用支持 JavaScript 的浏览器打开这份问卷。</noscript><div id=app></div><footer class=mini>家庭照护小测 · 体验版　仅供日常照护参考</footer></main>
+<main><header><b><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#146e58"/><path d="M16 25C-6 10 11 3 16 12C22 3 38 10 16 25" fill="#fff4d9"/></svg>安心洗浴</b><div id="layoutSwitch" role="group" aria-label="题目排版"><button type="button" id="tipsLayout" onclick="setLayout(true)">小贴士版</button><button type="button" id="classicLayout" onclick="setLayout(false)">原版</button></div><button class=mini id=fontBtn onclick="this.innerText=document.body.classList.toggle('big')?'标准字号':'大字版 ＋'">大字版 ＋</button></header><noscript>请使用支持 JavaScript 的浏览器打开这份问卷。</noscript><div id=app></div><footer class=mini>家庭照护小测 · 体验版　仅供日常照护参考</footer></main>
 <dialog id=pop></dialog>
 <script>
 // The illustration follows the question's stable key, including conditional steps.
@@ -1292,6 +1339,34 @@ let previewBatch=false
 let A={},at='start',before='',historyQ=[],Q
 const app=document.querySelector('#app'),pop=document.querySelector('#pop'),get=k=>A[k]||[],has=(k,...xs)=>xs.some(x=>get(k).includes(x)),opt=(i,n)=>Array.from({length:n},(_,j)=>P[i+j].slice(2).split('〔')[0]),clean=s=>s.split('　').pop().replace('（多选）',''),say=t=>'<p>'+t+'</p>',note=t=>t?'<div class=note>'+t+'</div>':'',btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>'
 function modal(t){pop.innerHTML=t+btn('关闭','pop.close()','go');pop.showModal()}
+let useTips=typeof location==='undefined'||new URLSearchParams(location.search).get('layout')!=='classic'
+function markLayout(){
+  document.querySelector('#tipsLayout').setAttribute('aria-pressed',String(useTips))
+  document.querySelector('#classicLayout').setAttribute('aria-pressed',String(!useTips))
+}
+markLayout()
+function setLayout(tips){
+  if(useTips===tips)return
+  useTips=tips
+  markLayout()
+  try{
+    const url=new URL(location.href)
+    url.searchParams.set('layout',tips?'tips':'classic')
+    history.replaceState(history.state,'',url)
+  }catch(e){/* Local file viewers may not allow changing the URL. */}
+  if(at==='start'||at==='result'||at==='trial')return
+  // Keep the original answer snapshot used to invalidate later answers on edit.
+  const saved=before, progress=document.querySelector('.track > div').style.width
+  const expanded=Array.from(document.querySelectorAll('.care-extra'),el=>el.open)
+  show()
+  before=saved
+  document.querySelector('.track > div').style.width=progress
+  document.querySelectorAll('.care-extra').forEach((el,i)=>el.open=expanded[i])
+}
+function tipBlock(id,n,t,heading='h2'){
+  const icon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16c-.4-2.7-3.6-3.4-3.6-7.4a6.6 6.6 0 1 1 13.2 0c0 4-3.2 4.7-3.6 7.4Z" fill="#ffedb6"/><path d="M9.5 19h5M11 22h2M12 16v-5l-2-2m2 2 2-2"/></svg>'
+  return '<aside class="bath-tip">'+bathPicture(id,'tip-art')+'<div class="tip-label">'+icon+'小贴士</div>'+n+'</aside><'+heading+' class="stem tip-question"><strong>'+t+'</strong></'+heading+'>'
+}
 function start(data={}){previewBatch=false;A=data;historyQ=[];at='base';show()}
 function home(){
   previewBatch=false
@@ -1350,15 +1425,18 @@ function closingQuestion(){
 function closingBody(q,labelText){
   const groupOnly=q.groups.length===1
   const mixed=q.groups.length>4
-  const head=groupOnly?'':'<h2 class="stem"><strong>'+(mixed?'最后，聊聊家里是怎么分工的':q.t)+'</strong></h2><p class="mini">'+q.n+'每项选一个，不了解的可以留空。</p>'
+  const title=mixed?'最后，聊聊家里是怎么分工的':q.t
+  const instructions=q.n+'每项选一个，不了解的可以留空。'
+  const head=groupOnly?'':useTips?tipBlock('care',instructions,title):'<h2 class="stem"><strong>'+title+'</strong></h2><p class="mini">'+instructions+'</p>'
   let asked=false
-  const intro=bathPicture(groupOnly?q.groups[0].id:'care')+'<div class=tag>'+labelText+'　·　'+(groupOnly?'单选':'分项单选')+'</div>'+head
+  const intro=(useTips&&(!groupOnly||q.groups[0].n)?'':bathPicture(groupOnly?q.groups[0].id:'care'))+'<div class=tag>'+labelText+'　·　'+(groupOnly?'单选':'分项单选')+'</div>'+head
   return (groupOnly?intro:'<div class="bath-closing">'+intro+'</div>')+q.groups.map((g,k)=>{
     const isRating=!['family',16].includes(g.id)
     const breakLine=!asked&&isRating&&k>0?'<h3 class="also">'+q.t+'</h3>':''
     if(isRating)asked=true
     const label=groupOnly?'<h2 class="stem">'+(g.n||'')+'<strong>'+g.t+'</strong></h2>':'<h3>'+g.t+'</h3>'+(g.n?say(g.n):'')
-    return breakLine+'<div role="group" aria-label="'+g.t+'" class="closing-block" id="group-'+k+'">'+(groupOnly?label:'<div class="bath-group-title"><div>'+label+'</div>'+bathPicture(g.id,isRating?'bath-mini':'bath-large')+'</div>')+'<div class="'+(isRating?'rating-grid':'')+'">'+g.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+',Q.groups['+k+'])','choice radio')).join('')+'</div></div>'
+    const heading=useTips&&g.n?tipBlock(g.id,g.n,g.t,groupOnly?'h2':'h3'):groupOnly?label:'<div class="bath-group-title"><div>'+label+'</div>'+bathPicture(g.id,isRating?'bath-mini':'bath-large')+'</div>'
+    return breakLine+'<div role="group" aria-label="'+g.t+'" class="closing-block" id="group-'+k+'">'+heading+'<div class="'+(isRating?'rating-grid':'')+'">'+g.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+',Q.groups['+k+'])','choice radio')).join('')+'</div></div>'
   }).join('')
 }
 function build(){
@@ -1397,7 +1475,7 @@ return list}
 function careExtras(q){
   return (q.extras||[]).map((x,k)=>{
     const choices=x.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+',Q.extras['+k+'])','choice'+(x.m?'':' radio'))).join('')
-    return '<details class="care-extra" id="care-'+k+'"'+(get(x.id).length?' open':'')+'><summary>'+x.label+'<span class="mini">选答 · '+(x.m?'可多选':'单选')+'</span></summary>'+bathPicture(x.id)+'<p class="stem">'+x.n+'<strong>'+x.t+'</strong></p>'+choices+'</details>'
+    return '<details class="care-extra" id="care-'+k+'"'+(get(x.id).length?' open':'')+'><summary>'+x.label+'<span class="mini">选答 · '+(x.m?'可多选':'单选')+'</span></summary>'+(useTips&&x.n?tipBlock(x.id,x.n,x.t,'h3'):bathPicture(x.id)+'<p class="stem">'+x.n+'<strong>'+x.t+'</strong></p>')+choices+'</details>'
   }).join('')
 }
 function reviewAnswers(x){
@@ -1416,8 +1494,9 @@ if(Q.groups){
   sync()
   return
 }
-let stem='<h2 class="stem">'+(Q.n||'')+'<strong>'+Q.t+'</strong></h2>'
-app.innerHTML='<div class="row mini"><b>'+ (at==='base'?'基本情况':idx<ls.findIndex(x=>x.id===13)?'家里怎么洗':idx<=ls.findIndex(x=>x.id===6)?'洗前准备':[7,8].includes(at)?'清洁细节':idx<ls.findIndex(x=>x.id===15)?'安全与舒适':'家人的感受')+'</b>'+btn('重新开始','resetAsk()','mini')+'</div><div class=track><div style="width:'+(at==='base'?2:100*mainCount/ls.filter(x=>typeof x.id==='number').length)+'%"></div></div><section><div class="bath-ask">'+bathPicture(Q.id)+'<div class=tag>'+label+'　·　'+(Q.m?'可多选':'单选')+(previewBatch&&[8,10,11,12,14,15].includes(at)?'　·　试阅':'')+'</div>'+stem+'</div><div id=choices class="'+(at==='base'?'diseases':'')+'">'+Q.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+')','choice'+(Q.m?'':' radio'))).join('')+'</div>'+careExtras(Q)+'<div class=center>'+btn(Q.extras?'跳过本页':'跳过这题','next(true)','mini')+'</div></section><nav>'+btn('‹ 上一步','back()')+'<button class=go id=go onclick="next()">'+(idx===ls.length-1?'查看我的小结':'下一题　→')+'</button></nav>';sync()}
+const withTip=useTips&&Q.n
+let stem=withTip?tipBlock(Q.id,Q.n,Q.t):'<h2 class="stem">'+(Q.n||'')+'<strong>'+Q.t+'</strong></h2>'
+app.innerHTML='<div class="row mini"><b>'+ (at==='base'?'基本情况':idx<ls.findIndex(x=>x.id===13)?'家里怎么洗':idx<=ls.findIndex(x=>x.id===6)?'洗前准备':[7,8].includes(at)?'清洁细节':idx<ls.findIndex(x=>x.id===15)?'安全与舒适':'家人的感受')+'</b>'+btn('重新开始','resetAsk()','mini')+'</div><div class=track><div style="width:'+(at==='base'?2:100*mainCount/ls.filter(x=>typeof x.id==='number').length)+'%"></div></div><section><div class="bath-ask">'+(withTip?'':bathPicture(Q.id))+'<div class=tag>'+label+'　·　'+(Q.m?'可多选':'单选')+(previewBatch&&[8,10,11,12,14,15].includes(at)?'　·　试阅':'')+'</div>'+stem+'</div><div id=choices class="'+(at==='base'?'diseases':'')+'">'+Q.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+')','choice'+(Q.m?'':' radio'))).join('')+'</div>'+careExtras(Q)+'<div class=center>'+btn(Q.extras?'跳过本页':'跳过这题','next(true)','mini')+'</div></section><nav>'+btn('‹ 上一步','back()')+'<button class=go id=go onclick="next()">'+(idx===ls.length-1?'查看我的小结':'下一题　→')+'</button></nav>';sync()}
 function sync(){
   function update(selector,item){
     document.querySelectorAll(selector+' .choice').forEach((b,i)=>{
