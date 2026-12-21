@@ -333,7 +333,7 @@
 .bath-key img{width:32px;flex-shrink:0}
 @media(max-width:370px){.bath-spot{max-width:29%;margin-left:10px}.bath-group-title{gap:10px}}
 
-/* Both layouts use the same questions, artwork and answers. */
+/* Both editions use the same scoring keys and illustrations. */
 header{flex-wrap:wrap;gap:8px}
 header b,#fontBtn{white-space:nowrap}
 #layoutSwitch{margin-left:auto;display:flex;align-items:center;padding:3px;background:#e5eee8;border-radius:11px}
@@ -379,6 +379,47 @@ header b,#fontBtn{white-space:nowrap}
  header b{gap:4px;font-size:15px}
  header b svg{width:23px;height:23px}
  #layoutSwitch button,.big #layoutSwitch button{padding:6px 5px}
+}
+/* Compact tips, without reducing the reading size or tap area. */
+.bath-tip b{color:#105c4a;font-weight:720}
+.bath-ask .bath-tip{margin-bottom:14px}
+.bath-ask:has(.bath-tip){margin-bottom:14px}
+.bath-ask .tip-question{text-wrap:pretty}
+.bath-ask .plain-hint{font-size:.96em;line-height:1.55;margin:5px 0 0;color:#47665d}
+.tip-note:empty{display:none}
+.tip-note{margin:13px 0 0;background:#edf7f1;padding:12px 14px;border-left:3px solid #227960;color:#1b5146;border-radius:3px 12px 12px 3px}
+.bath-sources p{font-size:.95em}
+.bath-brief{padding-bottom:var(--edge)}
+.brief-nav{margin:0 0 12px}
+.brief-nav button{padding:7px 1px}
+.brief-head{display:flow-root;background:linear-gradient(116deg,#e0f3e9,#f8f8e9);margin:calc(-1 * var(--edge)) calc(-1 * var(--edge)) 0;padding:var(--edge)}
+.brief-head .tag{margin-bottom:5px}
+.brief-head .brief-art{float:right;width:clamp(88px,25vw,118px);max-width:29%;margin:-2px 0 4px 10px;mix-blend-mode:multiply}
+.brief-head h1{margin:3px 0 6px;color:#0e4639}
+.brief-head p{color:#244e42;clear:both;margin:13px 0 0}
+.brief-frequency{font-size:1.03em;color:#106852}
+.bath-brief article{border:none;padding:18px 0}
+.bath-brief h2,.big .bath-brief h2{color:#123f36;font-size:1.12em;line-height:1.48;margin:0 0 6px;text-wrap:pretty}
+.bath-brief p{line-height:1.68;text-wrap:pretty}
+.brief-next{border-top:1px solid #dae9e1;padding:17px 0 0}
+.brief-next p{margin:4px 0 12px}
+.brief-next .go{font-size:1.08em;line-height:1.5}
+.bath-brief .brief-support{margin:12px 0 0;border:0}
+.bath-brief .brief-support summary{padding:10px 0;color:#116452}
+.brief-support ul{margin-bottom:13px}
+.brief-tools{text-align:center;margin-top:15px;padding-top:12px;border-top:1px solid #dae9e1}
+.brief-support + .brief-tools{margin-top:4px}
+.brief-tools .brief-share{font-weight:600;padding:6px 10px}
+.brief-tools .mini{font-size:.85em}
+@media(max-width:420px){
+ .bath-ask .bath-tip{padding:10px 12px}
+ .bath-ask .bath-tip .tip-art{width:clamp(76px,21.5vw,90px);margin-left:9px}
+ .bath-brief .brief-art{max-width:27%}
+ .big .brief-head .brief-art{max-width:23%}
+ .brief-head .brief-frequency{display:block;line-height:1.45;text-wrap:pretty}
+}
+@media(max-width:370px){
+ .brief-head .brief-frequency{clear:both;padding-top:5px}
 }
 </style>
 <main><header><b><svg width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#146e58"/><path d="M16 25C-6 10 11 3 16 12C22 3 38 10 16 25" fill="#fff4d9"/></svg>安心洗浴</b><div id="layoutSwitch" hidden role="group" aria-label="题目排版"><button type="button" id="tipsLayout" onclick="setLayout(true)">小贴士版</button><button type="button" id="classicLayout" onclick="setLayout(false)">原版</button></div><button class=mini id=fontBtn onclick="this.innerText=document.body.classList.toggle('big')?'标准字号':'大字版 ＋'">大字版 ＋</button></header><noscript>请使用支持 JavaScript 的浏览器打开这份问卷。</noscript><div id=app></div><footer class=mini>家庭照护小测 · 体验版　仅供日常照护参考</footer></main>
@@ -1323,7 +1364,7 @@ function reportGuide(info,a,content){
     say('本次小测把洗澡和全身擦浴都算在内。日本《特别养护老人院设备及运营标准》第16条第2款规定的每周至少2次，是对机构的要求。在家多久洗一次，可以根据老人的意愿和身体状况安排。')+'</div>':''
   return first+'<details class="guide" id="care-guide"><summary><strong>查看详情</strong><span>'+welcome+'</span></summary>'+
     (missing.length?'<p class="instructions">以下项目在本次回答中没有选到。平时已经留意的，继续保持就好。</p>'+missing.join(''):'')+
-    extraSection('已选择的护理细节',known)+extraSection('尚未确认的项目',unknown)+extraSection('按需参考',optional)+frequencyNote+
+    extraSection('已选择的护理细节',known)+extraSection('尚未确认的项目',unknown)+extraSection('按需参考',optional)+frequencyNote+(useTips?readingNotes():'')+
     '<button class="close-guide" onclick="closeGuide()">收起详情</button></details>'+preview+more
 }
 function closeGuide(){
@@ -1336,7 +1377,7 @@ function closeGuide(){
 </script>
 
 <script>
-let previewBatch=false
+let previewBatch=false,briefPreview=false
 let A={},at='start',before='',historyQ=[],Q
 const app=document.querySelector('#app'),pop=document.querySelector('#pop'),get=k=>A[k]||[],has=(k,...xs)=>xs.some(x=>get(k).includes(x)),opt=(i,n)=>Array.from({length:n},(_,j)=>P[i+j].slice(2).split('〔')[0]),clean=s=>s.split('　').pop().replace('（多选）',''),say=t=>'<p>'+t+'</p>',note=t=>t?'<div class=note>'+t+'</div>':'',btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>'
 function modal(t){pop.innerHTML=t+btn('关闭','pop.close()','go');pop.showModal()}
@@ -1361,7 +1402,19 @@ function setLayout(tips){
     url.searchParams.set('layout',tips?'tips':'classic')
     history.replaceState(history.state,'',url)
   }catch(e){/* Local file viewers may not allow changing the URL. */}
-  if(at==='start'||at==='result'||at==='trial')return
+  if(!useTips)historyQ=historyQ.filter(k=>k!=='brief')
+  if(at==='brief')return continueBath()
+  if(at==='start')return home()
+  if(at==='result'){
+    const guide=document.querySelector('#care-guide')
+    if(guide){
+      const refs=guide.querySelector('.bath-sources')
+      if(!useTips&&refs)refs.remove()
+      if(useTips&&!refs)guide.querySelector('.close-guide')?.insertAdjacentHTML?.('beforebegin',readingNotes())
+    }
+    return
+  }
+  if(at==='trial')return
   // Keep the original answer snapshot used to invalidate later answers on edit.
   const saved=before, progress=document.querySelector('.track > div').style.width
   const expanded=Array.from(document.querySelectorAll('.care-extra'),el=>el.open)
@@ -1370,13 +1423,147 @@ function setLayout(tips){
   document.querySelector('.track > div').style.width=progress
   document.querySelectorAll('.care-extra').forEach((el,i)=>el.open=expanded[i])
 }
+// The illustrated edition explains the reason once. Detailed actions stay in
+// the options and report. Keys are stable, independent of the visible numbers.
+function bathHint(id){
+  switch(id){
+    case 1:return '日本名古屋市的助浴调查显示，有些老人洗完澡后心情舒畅，还会<b>盼着下一次洗澡</b>。'
+    case 4:return '定期洗浴能保持清洁、减轻异味。日本规定，传统型特别养护老人院<b>每周至少安排两次洗澡或擦浴</b>。在家可按老人意愿和身体状况安排。'
+    case 5:
+      if(has(4,1,2,3)&&has(3,1))return '给行动不便的老人洗澡很费体力。您能每周坚持，<b>真的很不容易</b>。'
+      if(has(4,1,2,3))return '行动不便的老人能定期洗个舒服的澡，离不开身边人的安排。<b>这份用心很难得。</b>'
+      if(has(4,4,5,6))return '日本摄津市一项居家照护调查显示，<b>洗澡和擦身</b>在照护者担心的事情中排第二，仅次于陪同外出和接送。'
+      return '照顾行动不便的老人，每家都有自己的难处。说说您家的情况，方便我们给出<b>更合适的建议</b>。'
+    case 13:return '水温过高会使血管扩张，老人可能<b>头晕甚至晕厥</b>。为防意外，民政部《老年人助浴服务规范》要求入户助浴人员洗前评估老人身体状况。'
+    case 9:return '皮肤还没破，受压处就可能出现迟迟不退的红斑或暗紫色斑块。洗前留意这些变化，有助于<b>及早发现压疮</b>。'
+    case 6:return '有些老人对冷热不够敏感，水温不合适也未必能及时察觉，容易<b>烫伤或受凉</b>。'
+    case 7:return '给老人冲洗头发时，水和泡沫容易<b>流进眼睛和耳朵</b>。用力抓挠也可能划伤头皮。'
+    case 8:return '皮肤褶皱处容易积汗。长期潮湿、反复摩擦，容易引发<b>间擦疹</b>，局部会发红、疼痛，甚至破损。'
+    case 'private':return '尿液或粪便长时间接触皮肤，可能引起发红、刺痛。及时清洁有助于<b>减少皮肤刺激</b>。'
+    case 10:return '洗澡时翻身、换衣可能牵拉管路，造成<b>移位或脱落</b>。不同管路和造口的保护方法也有差别。'
+    case 11:return '浴室地面湿滑，老人起身或转身时容易滑倒。患有骨质疏松的老人，即使轻轻一摔也可能<b>发生骨折</b>。'
+    case 12:return '洗完澡，皮肤和头发上的水分蒸发会带走热量。老人调节体温的能力减弱，<b>洗后也容易受凉</b>。'
+    case 14:return has('base',7)?'有些认知症老人会忘记洗澡的经过，却还记得当时的害怕。勉强给老人洗，可能让老人<b>更抗拒洗澡</b>。':'老人不愿意洗澡，有时是怕摔倒，有时是觉得难为情。<b>了解老人的顾虑</b>，更容易找到合适的洗法。'
+    case 15:return '有人洗完澡觉得一身轻松，有人却觉得累。听听老人的感受，能帮您<b>安排合适的次数和节奏</b>。'
+    case 16:return '帮老人翻身、弯腰擦背，时间久了容易腰酸背痛。老人洗得舒不舒服很重要，<b>您累不累，也一样重要。</b>'
+    default:return ''
+  }
+}
+
+function shorterChoices(list){
+  for(const q of list){
+    if(q.id===13)q.o[1]='老人的精神和体力状况，有无身体不适'
+    if(q.id===7)q.o=['冲水前提醒老人闭眼','冲洗时用手或毛巾护住眼睛和耳朵','用指腹轻轻揉洗头皮','冲净耳后等处的泡沫，再用毛巾轻轻擦干','无']
+  }
+  return list
+}
+
+// Add just one inline prompt if an answer warrants it. No extra tap.
+function bathCaution(){
+  if(at===15&&has(15,4))return '老人洗澡时感到不适，应立即停下，陪在身边。若不适持续或反复，请及时就医。突发呼吸困难或昏厥，请立即拨打 120。'
+  if(at===8&&has('private',3))return '皮肤已经发红、破损或疼痛时，避免反复擦洗，请尽快让医护人员看看。'
+  if((at===8||at===10)&&has(10,2))return '下次洗前，请先向熟悉老人情况的医护人员确认管路或造口该如何保护。'
+  if(at===6&&has(6,2))return '下次先由照护者试水温。换水或添加热水后，也要重新确认。'
+  return ''
+}
+
+function readingNotes(){
+  const points=[
+    '第 1 题 · 日本名古屋市公布的上门助浴使用者意见与感受。',
+    '第 4 题 · 日本厚生劳动省《特别养护老人院设备及运营标准》第 16 条第 2 款。',
+    '第 6、9 题 · 民政部《老年人助浴服务规范》（MZ/T 207—2023）中的入户助浴评估和卧位洗发要求，供家庭参考。',
+    '第 7、10 题 · 英国国家医疗服务体系（NHS）的压疮资料及《默沙东诊疗手册》的间擦疹条目。'
+  ]
+  if(has(4,4,5,6))points.splice(2,0,'第 5 题 · 日本摄津市第九期居家照护实况调查，第 32 问，了解主要照护者的顾虑。')
+  if(has(5,1))points.push('老人不愿洗澡 · 日本国立长寿医疗研究中心有关认知症与入浴的照护问答。')
+  return '<details class="practice-list bath-sources"><summary>小贴士参考资料</summary>'+points.map(say).join('')+'</details>'
+}
+
+// Only use the five everyday questions here, even if a report is being edited.
+// Unanswered questions do not imply a low frequency, difficulty or a score.
+function briefContent(){
+  const f=get(4)[0],often=has(4,1,2,3),self=has(3,1),family=has(3,2),paid=has(3,3,4,5)
+  const wash=get(1).length===1?({1:'浴室洗澡',2:'躺着冲洗',3:'擦浴'})[get(1)[0]]:has(1,3)&&has(1,1,2)?'洗澡和擦浴':''
+  const frequency=['','每周至少三次','每周两次','每周一次','半个月一次','一个月一次','间隔超过一个月'][f]
+  const summary=[wash||(frequency?'洗浴':''),frequency].filter(Boolean).join(' · ')
+  const hesitant=has(5,1),lift=has(5,2),space=has(5,3),health=has(5,4),time=has(5,5)
+  const bed=has(1,2,3)&&!has(1,1,4)
+  let words
+  if(![1,2,3,4,5].some(k=>get(k).length)){
+    words='给行动不便的老人洗澡确实不容易。您可以先看看通用清单，也可以返回填写，获取适合您家的建议。'
+  }else if(!frequency){
+    words=f===7?'即使不清楚具体的洗浴次数，您也可以从老人洗后的感受，了解现在的安排是否合适。':'每家照顾老人的方式都不一样，能让老人洗得安心、舒服，就很有意义。'
+  }else if(often){
+    words=self?(has(2,2,3)?'老人行动不便，您还坚持每周帮忙洗浴，辛苦了。':'每周都抽出时间帮老人洗浴，坚持下来真不容易。')+'我们想替老人向您说声谢谢。':
+      family&&!paid?'家里人每周都在为老人安排洗浴。能有人一起惦记、分担这件事，很难得。':
+      paid?'有专人定期帮忙，您还惦记着老人洗得舒不舒服，这份用心很难得。':'每周都能为老人安排洗浴，这份坚持很不容易。'
+  }else{
+    words=self?'给行动不便的老人洗一次澡，就要花不少力气。您亲自照顾老人，也要照顾好自己。':
+      paid?'请人帮忙洗浴，您也有不少事要操心。老人愿意怎么洗、洗完累不累，都值得和照护人员聊一聊。':
+      '给行动不便的老人安排一次洗浴并不容易。洗去汗渍，换上干爽的衣服，老人躺着也更舒服。'
+  }
+  let title,tip
+  if(health){
+    title='先弄清怎样洗更安全'
+    tip='把最担心的环节告诉熟悉老人情况的医护人员，问清能否洗、哪些地方需要保护。'+(hesitant?'老人不愿意时，先缓一缓。':'')
+  }else if(hesitant){
+    title='先听听老人为什么不想洗'
+    tip='可以先问问老人哪里不舒服，或希望谁来帮忙。如果暂时不想洗，就等老人愿意了再安排。'
+  }else if(lift){
+    title=time?'人手难凑，先约好帮忙的时间':!self&&(paid||family)?'和照护者商量怎样分担':'扶老人起身，也要护好自己的腰'
+    tip='一个人扶不稳时，不要勉强搬抱。'+(time?'可以提前备好衣物和浴巾，等家人到齐，再一起帮老人翻身、擦洗。':'可以请护士或康复治疗师看看，怎样挪动更省力，需要几个人协助。')
+  }else if(space){
+    title=bed?'在床边洗，提前备齐用品':'进浴室前，先留出搀扶的空间'
+    tip=bed?'把毛巾、干衣物和接水用具放在伸手能拿到的地方，洗到一半就不用离开老人去取东西了。':'如果放下洗浴椅就没有搀扶的空间，可以和老人商量在床边擦浴。进出浴室时，留意脚下的积水。'
+  }else if(time){
+    title='洗前准备、洗后收拾，可以分头做'
+    tip='一人提前备好衣物和浴巾，另一人洗后帮忙收拾。需要合力搀扶时，等人手到齐再开始。'
+  }else if(!frequency){
+    title=paid||family?'下次和照护者聊一聊':'把洗浴安排记下来'
+    tip=paid||family?'可以问问平时帮忙的人，老人多久洗一次全身、哪段时间精神好。洗澡和全身擦浴都算在内。':'在日历上记下每次洗澡或全身擦浴的日期，也记一记洗完后老人感觉怎么样。'
+  }else if(!often){
+    title='让两次洗浴之间也过得舒服'
+    tip='老人愿意、身体状况允许时，可以在两次洗浴之间多安排一次全身擦浴。次数和时间都可以商量着来。'
+  }else{
+    title='听听老人洗完的感受'
+    tip='洗完可以问问老人“今天洗得舒服吗？”再问“下次想洗得慢一点吗？”说话不方便时，也可以用点头、摇头来回答。'
+  }
+  const offer=(lift||space||time)&&!health&&!hesitant&&!paid
+  return {summary,words,title,tip,offer}
+}
+
+function showBrief(){
+  Q=null
+  const c=briefContent()
+  const support=c.offer?'<details class="support brief-support"><summary>了解上门助浴 <small>广告</small></summary>'+
+    say(has(5,2)?'预约前可以先说明老人坐立、翻身时需要怎样的协助。':has(5,3)?'浴室不方便时，可以先问能否在卧室或客厅安排床边助浴。':'家人时间难凑齐时，可以先问可预约的时段和家属需要配合的环节。')+
+    '<ul><li>上门几个人？需要家属帮忙扶抱吗？</li><li>设备放在哪里？需要预留多大空间？</li><li>洗前如何评估？当天不适合洗怎么处理？</li><li>一次多少钱？洗头和收拾另收费吗？</li></ul></details>':''
+  const remaining=build().filter(x=>typeof x.id==='number').length-5
+  app.innerHTML='<div class="row mini brief-nav">'+btn('‹ 返回第 5 题','back()','mini')+btn('重新开始','resetAsk()','mini')+'</div>'+
+    '<section class="report bath-brief"><div class="brief-head">'+bathPicture(15,'brief-art')+
+    '<div class="tag">'+(briefPreview?'示例 · ':'')+'第一部分　✓</div><h1>您家的洗浴小结</h1>'+
+    (c.summary?'<b class="brief-frequency">'+c.summary+'</b>':'')+say(c.words)+'</div>'+
+    '<article><h2>'+c.title+'</h2>'+say(c.tip)+'</article>'+
+    '<div class="brief-next"><h2>洗澡时，哪些细节容易忽略？</h2>'+
+    say('从洗前检查到洗后保暖，再答 '+remaining+' 道主问题，就能看到照护评价和专属建议。')+
+    btn('继续护理自查　→','continueBath()','go')+'</div>'+support+
+    '<div class="brief-tools">'+btn('查看或分享洗澡清单','previewShare()','brief-share')+'<div class="mini">只分享通用清单，不含您的回答</div></div></section>'
+}
+function continueBath(){
+  if(at!=='brief')return
+  if(useTips)historyQ.push('brief')
+  at=13
+  show()
+}
+
 function tipBlock(id,n,t,heading='h2'){
   const icon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16c-.4-2.7-3.6-3.4-3.6-7.4a6.6 6.6 0 1 1 13.2 0c0 4-3.2 4.7-3.6 7.4Z" fill="#ffedb6"/><path d="M9.5 19h5M11 22h2M12 16v-5l-2-2m2 2 2-2"/></svg>'
-  return '<aside class="bath-tip">'+bathPicture(id,'tip-art')+'<div class="tip-label">'+icon+'小贴士</div>'+n+'</aside><'+heading+' class="stem tip-question"><strong>'+t+'</strong></'+heading+'>'
+  const hint=bathHint(id)
+  return '<aside class="bath-tip">'+bathPicture(id,'tip-art')+'<div class="tip-label">'+icon+(id==='care'?'填写说明':'小贴士')+'</div>'+(hint||n)+'</aside><'+heading+' class="stem tip-question"><strong>'+t+'</strong></'+heading+'>'
 }
-function start(data={}){previewBatch=false;A=data;historyQ=[];at='base';show()}
+function start(data={}){briefPreview=false;previewBatch=false;A=data;historyQ=[];at='base';show()}
 function home(){
-  previewBatch=false
+  briefPreview=false;previewBatch=false
   app.innerHTML=`<section class="welcome">
     ${bathPicture('home','art')}
     <div class="tag">居家照护　/　洗澡篇</div>
@@ -1399,7 +1586,7 @@ function home(){
     <div class="start-bar">
       ${btn('开始测试','start()','go')}
     </div>
-    <div class="center mini">最多 15 道主问题，另有基本情况和选答题<br>可跳过问题 · 答案仅留在本页</div>
+    <div class="center mini">${useTips?'前 5 道主问题答完即可看小结，之后可继续自查':'最多 15 道主问题，另有基本情况和选答题'}<br>可跳过问题 · 答案仅留在本页</div>
   </section>
   <details><summary>看看不同家庭的照护小结</summary>
     ${btn('100 分示例 · 洗头时怎样护住眼睛和耳朵','sample(4)','choice')}
@@ -1478,7 +1665,7 @@ if(has(5,1)||previewBatch)from(14,286,287,4,true,P[285])
 from(15,299,300,5,true,P[298],5)
 const closing=closingQuestion()
 if(closing)list.push(closing)
-return list}
+return useTips?shorterChoices(list):list}
 function careExtras(q){
   return (q.extras||[]).map((x,k)=>{
     const choices=x.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+',Q.extras['+k+'])','choice'+(x.m?'':' radio'))).join('')
@@ -1491,7 +1678,7 @@ function reviewAnswers(x){
   const extra=(x.extras||[]).filter(y=>get(y.id).length).map(y=>'<br>'+y.label+'　'+get(y.id).map(v=>y.o[v-1]).join('、'))
   return main+extra.join('')
 }
-function show(){window.scrollTo(0,0);document.body.classList.toggle('trial-mode',at==='trial');if(at==='trial')return Trial.render();if(at==='start')return home();if(at==='result')return result()
+function show(){window.scrollTo(0,0);document.body.classList.toggle('trial-mode',at==='trial');if(at==='trial')return Trial.render();if(at==='start')return home();if(at==='result')return result();if(at==='brief')return showBrief()
 let ls=build(),idx=ls.findIndex(x=>x.id===at);Q=ls[idx];before=JSON.stringify(get(at));let a=get(at)
 let mainCount=ls.slice(0,idx+1).filter(x=>typeof x.id==='number').length
 let label=at==='base'?'疾病史':at===16?'最后一题':'主问题 '+mainCount
@@ -1501,9 +1688,11 @@ if(Q.groups){
   sync()
   return
 }
-const withTip=useTips&&Q.n
+const withTip=useTips&&at!=='base'&&(Q.n||at===5)
 let stem=withTip?tipBlock(Q.id,Q.n,Q.t):'<h2 class="stem">'+(Q.n||'')+'<strong>'+Q.t+'</strong></h2>'
-app.innerHTML='<div class="row mini"><b>'+ (at==='base'?'基本情况':idx<ls.findIndex(x=>x.id===13)?'家里怎么洗':idx<=ls.findIndex(x=>x.id===6)?'洗前准备':[7,8].includes(at)?'清洁细节':idx<ls.findIndex(x=>x.id===15)?'安全与舒适':'家人的感受')+'</b>'+btn('重新开始','resetAsk()','mini')+'</div><div class=track><div style="width:'+(at==='base'?2:100*mainCount/ls.filter(x=>typeof x.id==='number').length)+'%"></div></div><section><div class="bath-ask">'+(withTip?'':bathPicture(Q.id))+'<div class=tag>'+label+'　·　'+(Q.m?'可多选':'单选')+(previewBatch&&[8,10,11,12,14,15].includes(at)?'　·　试阅':'')+'</div>'+stem+'</div><div id=choices class="'+(at==='base'?'diseases':'')+'">'+Q.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+')','choice'+(Q.m?'':' radio'))).join('')+'</div>'+careExtras(Q)+'<div class=center>'+btn(Q.extras?'跳过本页':'跳过这题','next(true)','mini')+'</div></section><nav>'+btn('‹ 上一步','back()')+'<button class=go id=go onclick="next()">'+(idx===ls.length-1?'查看我的小结':'下一题　→')+'</button></nav>';sync()}
+if(useTips&&at==='base')stem='<h2 class="stem"><strong>'+Q.t+'</strong></h2><p class="plain-hint">选您知道的就好，记不清的可以跳过。</p>'
+const quickHint=useTips&&[6,8,10,15].includes(at)?'<div id="tip-note" class="tip-note" role="status" aria-live="polite"></div>':''
+app.innerHTML='<div class="row mini"><b>'+ (at==='base'?'基本情况':idx<ls.findIndex(x=>x.id===13)?'家里怎么洗':idx<=ls.findIndex(x=>x.id===6)?'洗前准备':[7,8].includes(at)?'清洁细节':idx<ls.findIndex(x=>x.id===15)?'安全与舒适':'家人的感受')+'</b>'+btn('重新开始','resetAsk()','mini')+'</div><div class=track><div style="width:'+(at==='base'?2:100*mainCount/ls.filter(x=>typeof x.id==='number').length)+'%"></div></div><section><div class="bath-ask">'+(withTip?'':bathPicture(Q.id))+'<div class=tag>'+label+'　·　'+(Q.m?'可多选':'单选')+(previewBatch&&[8,10,11,12,14,15].includes(at)?'　·　试阅':'')+'</div>'+stem+'</div><div id=choices class="'+(at==='base'?'diseases':'')+'">'+Q.o.map((v,i)=>btn('<i></i><span>'+v+'</span>','pick('+(i+1)+')','choice'+(Q.m?'':' radio'))).join('')+'</div>'+careExtras(Q)+quickHint+'<div class=center>'+btn(Q.extras?'跳过本页':'跳过这题','next(true)','mini')+'</div></section><nav>'+btn('‹ 上一步','back()')+'<button class=go id=go onclick="next()">'+(useTips&&at===5?'查看洗浴小结':idx===ls.length-1?'查看我的小结':'下一题　→')+'</button></nav>';sync()}
 function sync(){
   function update(selector,item){
     document.querySelectorAll(selector+' .choice').forEach((b,i)=>{
@@ -1519,6 +1708,8 @@ function sync(){
     return
   }
   update('#choices',Q)
+  const prompt=document.querySelector('#tip-note')
+  if(useTips&&prompt)prompt.textContent=bathCaution()
   const extras=Q.extras||[]
   extras.forEach((x,k)=>update('#care-'+k,x))
   document.querySelector('#go').disabled=!get(at).length&&!extras.some(x=>get(x.id).length)
@@ -1550,7 +1741,7 @@ function next(skip){
   historyQ.push(at)
   const ls=build()
   dropHiddenAnswers(ls)
-  at=ls[ls.findIndex(x=>x.id===at)+1]?.id??'result'
+  at=useTips&&at===5?'brief':(ls[ls.findIndex(x=>x.id===at)+1]?.id??'result')
   show()
 }
 function back(){
@@ -1589,6 +1780,11 @@ if(typeof location!=='undefined'){
     Trial.init(review==='score'?'service':'care')
   }else if(['1','2','3','4','5','6','7','8','9','10'].includes(query.get('example'))){
     sample(Number(query.get('example')))
+  }else if(review==='brief'&&useTips){
+    briefPreview=true
+    A={1:[3],2:[2],3:[1],4:[4],5:[2,5]}
+    at='brief'
+    historyQ=build().slice(0,6).map(q=>q.id)
   }else if(review==='16'){
     A={3:[4]}
     at=16
